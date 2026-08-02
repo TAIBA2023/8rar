@@ -1,0 +1,8 @@
+# ملفات النظام والمحررات
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ملفات الاعتماد المحلية
+node_modules/

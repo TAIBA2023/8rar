@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مصفوفة القرار</title>
+  <style>
+    :root{--ink:#13213b;--muted:#64748b;--line:#dce4ef;--paper:#fff;--soft:#f4f7fb;--brand:#1769aa;--brand-dark:#0f4f87;--good:#087a55;--bad:#ba3b44}
+    *{box-sizing:border-box} body{margin:0;background:var(--soft);font-family:Tahoma,"Segoe UI",Arial,sans-serif;color:var(--ink);line-height:1.55}
+    header{background:linear-gradient(120deg,#0b3c6b,#1769aa);color:#fff;padding:34px max(24px,calc((100% - 1100px)/2)) 30px} header h1{margin:0 0 5px;font-size:clamp(1.6rem,4vw,2.25rem)} header p{margin:0;opacity:.9}
+    main{max-width:1100px;margin:28px auto;padding:0 20px 50px}.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 3px 14px #16324f0a}
+    h2{font-size:1.15rem;margin:0 0 14px} .intro{color:var(--muted);margin-top:-6px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.field label,.criterion label{display:block;font-size:.88rem;font-weight:bold;margin-bottom:6px}.field input,.field select{width:100%;border:1px solid #c7d3e2;border-radius:8px;padding:10px;background:#fff;color:inherit;font:inherit}.field input:focus{outline:3px solid #1769aa33;border-color:var(--brand)}
+    .rules{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#f8fafc;border-radius:10px;padding:12px}.rules input{width:18px;height:18px;accent-color:var(--brand)}.rules label{cursor:pointer}.note{font-size:.86rem;color:var(--muted);margin:10px 0 0}.criteria{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.criterion{border:1px solid var(--line);border-radius:10px;padding:13px;background:#fcfdff}.weight-row{display:flex;align-items:center;gap:9px}.weight-row input{width:100%;accent-color:var(--brand)}.weight{font-weight:bold;min-width:38px;text-align:left}.weight-total{margin-top:14px;font-weight:bold}.valid{color:var(--good)}.invalid{color:var(--bad)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:bold;cursor:pointer;background:#e9f1fa;color:#15517f}button:hover{filter:brightness(.96)}button.primary{background:var(--brand);color:#fff}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:870px}th,td{border-bottom:1px solid var(--line);padding:11px 9px;text-align:center;vertical-align:middle}th{color:#46566e;font-size:.83rem;background:#fafcff}th:first-child,td:first-child{text-align:right;min-width:180px}td input[type=text]{width:100%;border:1px solid #c7d3e2;border-radius:7px;padding:8px;font:inherit}td input[type=range]{width:82px;accent-color:var(--brand)}output{font-weight:bold;display:inline-block;min-width:17px}.score{font-weight:bold;font-size:1.05rem}.rank{display:inline-grid;place-items:center;width:29px;height:29px;border-radius:50%;background:#e8eef6;font-weight:bold}.best .rank{background:#d4a21d;color:#fff}.best{background:#fffdf4}.disqualified{opacity:.55}.status{font-size:.78rem;font-weight:bold;color:var(--bad);display:block;margin-top:4px}.recommendation{display:flex;gap:18px;align-items:center;border-right:5px solid var(--brand);background:#edf6ff}.recommendation .badge{background:var(--brand);color:#fff;border-radius:50%;display:grid;place-items:center;width:50px;height:50px;font-size:1.4rem;font-weight:bold;flex:none}.recommendation strong{font-size:1.12rem}.recommendation p{margin:2px 0;color:var(--muted)}.hidden{display:none}@media(max-width:600px){main{padding:0 12px}.card{padding:16px}header{padding:26px 20px}.recommendation{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <header><h1>مصفوفة القرار</h1><p>أداة عملية للمفاضلة بين الخيارات المهنية والحياتية</p></header>
+  <main>
+    <section class="card">
+      <h2>تعريف القرار</h2>
+      <div class="grid">
+        <div class="field"><label for="decision">القرار</label><input id="decision" value="الانتقال من مدرسة إلى أخرى"></div>
+        <div class="field"><label for="horizon">مدة الالتزام المتوقعة</label><select id="horizon"><option>سنة واحدة</option><option selected>3 سنوات</option><option>5 سنوات أو أكثر</option></select></div>
+        <div class="field"><label for="must">شرط غير قابل للتنازل (اختياري)</label><input id="must" placeholder="مثال: التنقل لا يتجاوز 30 دقيقة"></div>
+      </div>
+      <div class="rules"><input id="applyMust" type="checkbox"><label for="applyMust">استبعد البديل الذي لا يحقق الشرط غير القابل للتنازل</label></div>
+      <p class="note">النتيجة لا تحل محل تقديرك؛ هي تجعل أسباب الاختيار واضحة وقابلة للمراجعة.</p>
+    </section>
+    <section class="card">
+      <h2>أهمية المعايير</h2><p class="intro">اضبط وزن كل معيار حسب أولوياتك. يجب أن يكون المجموع 100% قبل اعتماد النتيجة.</p>
+      <div id="criteria" class="criteria"></div><div id="weightTotal" class="weight-total"></div>
+      <div class="actions"><button id="addCriterion">+ إضافة معيار</button></div>
+    </section>
+    <section class="card">
+      <h2>تقييم البدائل</h2><p class="intro">قيّم من 1 إلى 5، حيث 5 تعني الأفضل. في «تكلفة التنقل» تعني 5: تكلفة ووقت أقل.</p>
+      <div class="table-wrap"><table><thead id="head"></thead><tbody id="body"></tbody></table></div>
+      <div class="actions"><button class="primary" id="addOption">+ إضافة بديل</button><button id="save">حفظ في هذا الجهاز</button><button id="restore">استعادة المحفوظ</button><button id="reset">إعادة ضبط النموذج</button></div>
+    </section>
+    <section id="recommendation" class="card recommendation" aria-live="polite"></section>
+  </main>
+  <script>
+    const defaultCriteria=[
+      {id:'income',name:'العائد المادي الكلي',weight:25},
+      {id:'distance',name:'القرب من المنزل وتكلفة التنقل',weight:20},
+      {id:'growth',name:'فرصة النمو المهني والترقي',weight:20},
+      {id:'environment',name:'بيئة العمل والإدارة',weight:15},
+      {id:'family',name:'الأثر على الأسرة والحياة الشخصية',weight:10},
+      {id:'stability',name:'الاستقرار والأمان الوظيفي',weight:10}
+    ];
+    const defaultOptions=[
+      {name:'المدرسة الحالية',scores:[3,4,3,3,4,4],meets:true},
+      {name:'المدرسة المقترحة',scores:[4,2,5,4,3,4],meets:true}
+    ];
+    let criteria=structuredClone(defaultCriteria), options=structuredClone(defaultOptions);
+    const $=id=>document.getElementById(id);
+    function total(){return criteria.reduce((sum,c)=>sum+Number(c.weight),0)}
+    function score(option){return criteria.reduce((sum,c,i)=>sum+(option.scores[i]/5*c.weight),0)}
+    function renderCriteria(){
+      $('criteria').innerHTML=criteria.map((c,i)=>`<div class="criterion"><label>اسم المعيار <input type="text" value="${c.name}" data-criterion-name="${i}"></label><div class="weight-row"><input aria-label="وزن ${c.name}" type="range" min="0" max="100" value="${c.weight}" data-weight="${i}"><span class="weight">${c.weight}%</span></div><button data-remove-criterion="${i}" ${criteria.length<=2?'disabled':''}>حذف</button></div>`).join('');
+      const t=total(), valid=t===100;$('weightTotal').innerHTML=`إجمالي الأوزان: <span class="${valid?'valid':'invalid'}">${t}% ${valid?'✓':'— يجب أن يساوي 100%'}</span>`;
+      document.querySelectorAll('[data-weight]').forEach(el=>el.addEventListener('input',e=>{criteria[e.target.dataset.weight].weight=+e.target.value;renderCriteria();renderTable()}));
+      document.querySelectorAll('[data-criterion-name]').forEach(el=>el.addEventListener('input',e=>{criteria[e.target.dataset.criterionName].name=e.target.value;renderTable()}));
+      document.querySelectorAll('[data-remove-criterion]').forEach(el=>el.addEventListener('click',e=>{let i=+e.target.dataset.removeCriterion;criteria.splice(i,1);options.forEach(o=>o.scores.splice(i,1));renderCriteria();renderTable()}));
+    }
+    function renderTable(){
+      $('head').innerHTML='<tr><th>البديل</th>'+criteria.map(c=>`<th>${c.name}<br><small>وزن ${c.weight}%</small></th>`).join('')+'<th>تحقيق الشرط</th><th>النتيجة / 100</th><th>الترتيب</th><th>حذف</th></tr>';
+      const exclude=$('applyMust').checked && $('must').value.trim();
+      const ranked=options.map((o,index)=>({o,index,total:score(o),excluded:exclude&&!o.meets})).sort((a,b)=>Number(a.excluded)-Number(b.excluded)||b.total-a.total);
+      const rankOf=new Map(ranked.filter(x=>!x.excluded).map((item,rank)=>[item.index,rank+1]));
+      const winner=ranked.find(x=>!x.excluded);
+      const rows=options.map((o,index)=>({o,index,total:score(o),excluded:exclude&&!o.meets}));
+      $('body').innerHTML=rows.map(item=>{const {o,index,excluded}=item;return `<tr class="${winner&&winner.index===index?'best ':''}${excluded?'disqualified':''}"><td><input type="text" value="${o.name}" data-name="${index}"></td>${criteria.map((c,i)=>`<td><input type="range" min="1" max="5" value="${o.scores[i]}" data-score="${index}" data-criterion="${i}"><output>${o.scores[i]}</output></td>`).join('')}<td><label><input type="checkbox" ${o.meets?'checked':''} data-meets="${index}"> يحقق</label>${excluded?'<span class="status">مستبعد</span>':''}</td><td class="score">${item.total.toFixed(1)}</td><td>${excluded?'—':`<span class="rank">${rankOf.get(index)}</span>`}</td><td><button data-delete="${index}" aria-label="حذف ${o.name}">حذف</button></td></tr>`}).join('');
+      document.querySelectorAll('[data-name]').forEach(el=>el.addEventListener('input',e=>{options[e.target.dataset.name].name=e.target.value;updateRecommendation()}));
+      document.querySelectorAll('[data-score]').forEach(el=>el.addEventListener('input',e=>{let o=options[e.target.dataset.score];o.scores[e.target.dataset.criterion]=+e.target.value;renderTable()}));
+      document.querySelectorAll('[data-meets]').forEach(el=>el.addEventListener('change',e=>{options[e.target.dataset.meets].meets=e.target.checked;renderTable()}));
+      document.querySelectorAll('[data-delete]').forEach(el=>el.addEventListener('click',e=>{if(options.length>2){options.splice(+e.target.dataset.delete,1);renderTable()}else alert('أبقِ بديلين على الأقل للمقارنة.')}));
+      updateRecommendation(ranked);
+    }
+    function updateRecommendation(preRanked){
+      const valid=total()===100, excluded=$('applyMust').checked&&$('must').value.trim();
+      const ranked=preRanked||options.map((o,index)=>({o,index,total:score(o),excluded:excluded&&!o.meets})).sort((a,b)=>Number(a.excluded)-Number(b.excluded)||b.total-a.total);
+      const winner=ranked.find(x=>!x.excluded);
+      $('recommendation').innerHTML=!valid?'<div class="badge">!</div><div><strong>عدّل الأوزان أولًا</strong><p>لا يمكن اعتماد نتيجة ما دام مجموع الأوزان لا يساوي 100%.</p></div>':!winner?'<div class="badge">!</div><div><strong>لا يوجد بديل مؤهل</strong><p>راجع الشرط غير القابل للتنازل أو حالة البدائل.</p></div>':`<div class="badge">1</div><div><strong>التوصية الحالية: ${winner.o.name}</strong><p>حصل على ${winner.total.toFixed(1)} من 100 وفق أولوياتك الحالية${excluded?' مع تطبيق الشرط غير القابل للتنازل.':'.'}</p></div>`;
+    }
+    function save(){localStorage.setItem('decisionMatrixArabic',JSON.stringify({criteria,options,decision:$('decision').value,horizon:$('horizon').value,must:$('must').value,applyMust:$('applyMust').checked}));alert('تم الحفظ في هذا المتصفح.')} 
+    function restore(){let v=localStorage.getItem('decisionMatrixArabic');if(!v)return alert('لا توجد نسخة محفوظة بعد.');let d=JSON.parse(v);criteria=d.criteria;options=d.options;$('decision').value=d.decision;$('horizon').value=d.horizon;$('must').value=d.must;$('applyMust').checked=d.applyMust;renderCriteria();renderTable()}
+    $('addOption').addEventListener('click',()=>{options.push({name:'بديل جديد',scores:criteria.map(()=>3),meets:true});renderTable()});$('addCriterion').addEventListener('click',()=>{criteria.push({id:'custom'+Date.now(),name:'معيار جديد',weight:0});options.forEach(o=>o.scores.push(3));renderCriteria();renderTable()});$('save').addEventListener('click',save);$('restore').addEventListener('click',restore);$('reset').addEventListener('click',()=>{criteria=structuredClone(defaultCriteria);options=structuredClone(defaultOptions);$('decision').value='الانتقال من مدرسة إلى أخرى';$('horizon').value='3 سنوات';$('must').value='';$('applyMust').checked=false;renderCriteria();renderTable()});$('applyMust').addEventListener('change',renderTable);$('must').addEventListener('input',renderTable);renderCriteria();renderTable();
+  </script>
+</body>
+</html>
